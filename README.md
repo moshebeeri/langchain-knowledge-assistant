@@ -28,6 +28,7 @@ code-side check of every citation. Most of the effort went into measuring it.
 - [Lessons learned](#lessons-learned)
 - [Repository layout](#repository-layout)
 - [Command-line reference](docs/cli.md)
+- [Presentation pages](docs/presentation.md)
 
 ## Quick start
 
@@ -73,13 +74,15 @@ and option is listed in the [command-line reference](docs/cli.md).
 
 ```bash
 uv run rag serve        # then open http://127.0.0.1:8000/rag_explorer.html
+                        #       and http://127.0.0.1:8000/architecture.html
 ```
 
 The RAG explorer shows, in 3D, what each search found for a question, which eight
 chunks reached the model, and which chunks the dataset labels as relevant. It ships
 with eight saved test questions, from best to worst. With `rag serve` running you can
 also type a new question into the page and it is answered by the same pipeline as the
-CLI. The page listens on localhost only.
+CLI. The server listens on localhost only. How to read and drive both pages is in
+[docs/presentation.md](docs/presentation.md).
 
 ### Reproduce the evaluation
 
@@ -377,6 +380,7 @@ Each would be measured against this baseline on the same held-out questions.
 src/kpn_rag/          assistant and evaluation code
 tests/                unit tests for the split, fusion, citation parsing and metrics
 docs/cli.md           command-line reference
+docs/presentation.md  guide to the two interactive pages
 data/out_of_scope.jsonl   the 12 out-of-scope questions
 results/              records and summaries of every evaluation run reported above
 presentation/         two interactive three.js pages
