@@ -174,7 +174,7 @@ sequenceDiagram
 | Chunking | Use the dataset's chunks unchanged | Citations must be dataset document IDs, and the relevance labels are per chunk | Re-chunking would break both |
 | Retrieval | BM25 + dense embeddings, fused by reciprocal rank | Questions contain exact identifiers (keyword search) and paraphrase (embeddings). Measured on dev: hybrid has the best coverage | Dense only, BM25 only (both measured, see below) |
 | Fusion | Reciprocal rank fusion, k=60 | BM25 and cosine scores are on different scales; ranks combine without a weight to tune | Weighted score sum |
-| Embeddings | `BAAI/bge-small-en-v1.5`, local | Free, no key needed to reproduce, 7 minutes for the whole corpus | A longer-context or API model: likely better, not tested |
+| Embeddings | `BAAI/bge-small-en-v1.5`, local | Free, no key needed to reproduce, 7 minutes for the whole corpus | A longer-context model: measured afterwards, a few points better (see ablations) |
 | Vector store | One NumPy matrix, exact search | 49,514 vectors: a full scan takes 14 ms and has no recall loss | A vector database solves scale, updates and concurrency, which this prototype does not have |
 | Framework | Plain Python and the Anthropic SDK | Small enough that every step is visible and testable | LangChain or LlamaIndex |
 | Context size | 8 chunks | On 12 dev questions, 20 chunks doubled the cost with no clear quality gain | 20 chunks |
@@ -276,6 +276,46 @@ Claude Opus 5.5.
 - **False refusals:** 7 of 142 real questions were marked insufficient. Their nugget
   recall was 0.20, so most of these refusals were justified by what was retrieved.
 
+### Retrieval ablations, run afterwards
+
+Two checks made after the main evaluation, prompted by questions about the design.
+They touch only retrieval, cost nothing to run, and did not change the shipped system.
+Both looked at the test split after the fact, so they are evidence about what to try
+next, not a basis for the choices above.
+
+**Does a longer embedding window help?** The shipped model reads 512 tokens of chunks
+that average about 1,000. I embedded the corpus with one long-context model,
+`gte-modernbert-base`, twice: truncated at 512 tokens and at 1,024
+(`experiments/embedding_window.py`, results in `results/ablations/`).
+
+| Test split, hybrid search | nDCG@10 | Coverage@8 | Coverage@20 | Embedding time |
+|---|---|---|---|---|
+| Shipped: bge-small, 512 tokens | 0.201 | 0.419 | 0.582 | 7 min |
+| gte-modernbert-base, 512 tokens | 0.209 | 0.407 | 0.589 | 17 min |
+| gte-modernbert-base, 1,024 tokens | **0.230** | **0.462** | **0.610** | 33 min |
+
+Within the same model, doubling the window improved every metric on both splits
+(vector-only nDCG@10 on test: 0.138 to 0.157). A larger model at the same 512 tokens
+was no better than the small one, so the window matters here and model size does not.
+Against the shipped model the gain on test is three to four points. On dev it is mixed:
+coverage@20 rose from 0.599 to 0.619 while coverage@8 fell from 0.499 to 0.455. A
+longer window is worth adopting, at five times the indexing time, and the answer
+evaluation would need rerunning to know what it does to answer quality.
+
+**Is rank fusion better than normalising scores?** (`experiments/fusion_variants.py`)
+
+| Test split | nDCG@10 | Coverage@8 | Coverage@20 |
+|---|---|---|---|
+| Reciprocal rank fusion (shipped) | 0.201 | 0.419 | **0.582** |
+| Linear rank score | 0.199 | 0.439 | 0.573 |
+| Min-max scores, BM25 weight 0.3 | 0.182 | 0.419 | 0.505 |
+| Min-max scores, BM25 weight 0.5 | 0.216 | 0.442 | 0.564 |
+| Min-max scores, BM25 weight 0.7 | **0.221** | **0.444** | 0.544 |
+
+No method clearly wins: the differences are one to two points. A weighted sum is
+slightly better at the top with a good weight and the worst option with a poor one.
+Rank fusion has no weight to get wrong, which is why it stayed.
+
 ### Development findings
 
 - **Context size** (12 dev questions): 8 chunks gave nugget recall 0.54 at $0.10; 20
@@ -347,8 +387,9 @@ adding a re-ranking step, which I did not build.
 
 **The embedding model reads only the first 512 tokens.** Chunks average about 1,000
 tokens, so vector search does not see the second half of a typical chunk. BM25 indexes
-the full text, which partly compensates. A longer-context embedding model is the first
-thing I would test.
+the full text, which partly compensates. The ablation above shows a 1,024-token window
+improves retrieval by a few points; the shipped system and its answer results still use
+512.
 
 **The relevance labels are incomplete,** so retrieval scores are lower bounds. 42% of
 the chunks the assistant cited have no label at all, and the hidden-evidence run shows
@@ -386,8 +427,8 @@ Differences of a few points on those are not reliable.
 - **Look at records, not only averages.** The `response[0]` citation bug was visible
   only by reading individual answers.
 
-What I would do next, in order: a cross-encoder re-ranker over the top 50; a
-longer-context embedding model; adding the neighbouring chunks of each hit from the
+What I would do next, in order: a cross-encoder re-ranker over the top 50; adopting
+the longer embedding window and rerunning the answer evaluation; adding the neighbouring chunks of each hit from the
 same file; and an agentic variant where the model issues its own follow-up searches.
 Each would be measured against this baseline on the same held-out questions.
 
@@ -402,6 +443,7 @@ data/out_of_scope.jsonl   the 12 out-of-scope questions
 results/              records and summaries of every evaluation run reported above
 presentation/         two interactive three.js pages
 run_test_evals.sh     reruns the held-out evaluation
+experiments/          two retrieval ablations run after the main evaluation
 ```
 
 The two pages open directly in a browser, with no server:

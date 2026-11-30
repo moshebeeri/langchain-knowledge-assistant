@@ -102,7 +102,7 @@
         <p>An LLM judge checks each nugget against the answer, and each cited claim against the text of the chunk it cites.</p>` },
     { title: "Limits, and what I would do next", nodes: ["embedder", "retrieval", "nuggets", "citejudge"],
       body: `<ul><li><b>Retrieval is the ceiling.</b> When the right chunk is not in the top 8, the best outcome is an honest "partial".</li>
-        <li><b>512-token embeddings.</b> A longer-context model is the first thing to test.</li>
+        <li><b>512-token embeddings.</b> Tested afterwards: a 1,024-token window lifts hybrid coverage@8 on test from 0.42 to 0.46, at five times the indexing time. Not yet adopted.</li>
         <li><b>Incomplete labels.</b> Retrieval numbers are lower bounds.</li>
         <li><b>The judge is an LLM</b> from the same model family as the generator. A human-labelled sample would calibrate it.</li>
         <li><b>Single turn.</b> No follow-up questions or conversation memory.</li></ul>

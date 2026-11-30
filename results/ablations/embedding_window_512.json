@@ -1,0 +1,31 @@
+{
+ "model": "Alibaba-NLP/gte-modernbert-base",
+ "window": 512,
+ "embed_seconds": 1047,
+ "results": {
+  "dev/dense": {
+   "ndcg@10": 0.155,
+   "coverage@8": 0.362,
+   "coverage@20": 0.453,
+   "recall@50": 0.252
+  },
+  "dev/hybrid": {
+   "ndcg@10": 0.2,
+   "coverage@8": 0.416,
+   "coverage@20": 0.605,
+   "recall@50": 0.371
+  },
+  "test/dense": {
+   "ndcg@10": 0.138,
+   "coverage@8": 0.328,
+   "coverage@20": 0.43,
+   "recall@50": 0.224
+  },
+  "test/hybrid": {
+   "ndcg@10": 0.209,
+   "coverage@8": 0.407,
+   "coverage@20": 0.589,
+   "recall@50": 0.329
+  }
+ }
+}
