@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture walkthrough</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="labels"></div>
+
+<aside class="panel">
+  <p class="eyebrow">Technical Knowledge Assistant <span id="counter"></span></p>
+  <h1 id="title"></h1>
+  <div id="body"></div>
+  <nav class="controls">
+    <button id="prev" aria-label="Previous step">&larr; Back</button>
+    <div id="dots"></div>
+    <button id="next" aria-label="Next step">Next &rarr;</button>
+  </nav>
+  <p class="hint">Arrow keys step through. Drag to rotate, scroll to zoom.</p>
+</aside>
+
+<div class="legend">
+  <span><i style="background:var(--build)"></i>Build once</span>
+  <span><i style="background:var(--answer)"></i>Answer a question</span>
+  <span><i style="background:var(--measure)"></i>Measure</span>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="results.js"></script>
+<script src="architecture.js"></script>
+</body>
+</html>

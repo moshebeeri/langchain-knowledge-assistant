@@ -1,0 +1,30 @@
+[project]
+name = "kpn-rag"
+version = "0.1.0"
+description = "Technical knowledge assistant: cited RAG over the FreshStack LangChain corpus"
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=2.14.0",
+    "bm25s>=0.3.17",
+    "datasets>=4.0.0",
+    "numpy>=2.0",
+    "rich>=14.0",
+    "scipy>=1.15",
+    "sentence-transformers>=6.3.0",
+]
+
+[project.scripts]
+rag = "kpn_rag.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8.0"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/kpn_rag"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

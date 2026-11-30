@@ -1,0 +1,12 @@
+{"id": "oos-01", "kind": "unrelated", "question": "How do I configure a Kubernetes HorizontalPodAutoscaler to scale on a custom Prometheus metric?"}
+{"id": "oos-02", "kind": "unrelated", "question": "In Rust, how do I fix the borrow checker error 'cannot borrow `x` as mutable more than once at a time' when iterating over a Vec?"}
+{"id": "oos-03", "kind": "unrelated", "question": "What is the difference between INNER JOIN LATERAL and CROSS APPLY in PostgreSQL versus SQL Server?"}
+{"id": "oos-04", "kind": "unrelated", "question": "How do I set up BGP route reflectors on a Juniper MX router?"}
+{"id": "oos-05", "kind": "unrelated", "question": "How long should I proof sourdough at 24 degrees Celsius before baking?"}
+{"id": "oos-06", "kind": "unrelated", "question": "In SwiftUI, why does my @StateObject get re-created when the parent view redraws?"}
+{"id": "oos-07", "kind": "fictional", "question": "How do I enable the `QuantumAnnealingRetriever` in LangChain and what does its `entanglement_depth` parameter control?"}
+{"id": "oos-08", "kind": "fictional", "question": "What is the default value of `max_hallucination_ratio` in LangChain's `ChatOpenAI` class?"}
+{"id": "oos-09", "kind": "fictional", "question": "How do I use LangChain's built-in `KPNTelecomBillingLoader` document loader to ingest invoices?"}
+{"id": "oos-10", "kind": "fictional", "question": "Which LangChain release introduced the `langchain.blockchain.SmartContractChain` module and how do I migrate to it?"}
+{"id": "oos-11", "kind": "fictional", "question": "How do I call `RunnableSequence.teleport()` to move a running chain between two GPUs in LangChain?"}
+{"id": "oos-12", "kind": "fictional", "question": "What does the `--lunar-mode` flag of the `langchain-cli` do?"}

@@ -1,0 +1,6 @@
+{
+  "model": "claude-opus-5-5",
+  "judge_model": "claude-opus-5-5",
+  "k": 8,
+  "mask_relevant": true
+}

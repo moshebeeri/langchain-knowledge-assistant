@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAG explorer</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="tooltip"></div>
+
+<aside class="panel">
+  <p class="eyebrow">RAG explorer <span id="variance"></span></p>
+  <label for="picker" class="hint" style="text-align:left;margin:6px 0 0">Held-out test question</label>
+  <select id="picker"></select>
+  <div class="scroll" id="detail"></div>
+  <p class="hint">Each dot is a corpus chunk, tinted by source repository. Drag to rotate, scroll to zoom, click a source to fly to it.</p>
+</aside>
+
+<div class="legend" id="legend">
+  <label><input type="checkbox" data-layer="bm25" checked><i style="background:var(--bm25)"></i>Keyword top 20</label>
+  <label><input type="checkbox" data-layer="dense" checked><i style="background:var(--dense)"></i>Vector top 20</label>
+  <label><input type="checkbox" data-layer="context" checked><i style="background:var(--context)"></i>Sent to the model (8)</label>
+  <label><input type="checkbox" data-layer="gold" checked><i style="background:var(--gold)"></i>Labelled relevant</label>
+  <span><i style="background:#ff4d8d"></i>Question</span>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="rag_data.js"></script>
+<script src="rag_explorer.js"></script>
+</body>
+</html>

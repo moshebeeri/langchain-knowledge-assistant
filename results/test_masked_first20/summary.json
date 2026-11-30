@@ -1,0 +1,29 @@
+{
+  "questions": 20,
+  "status_share": {
+    "answered": 0.3,
+    "partial": 0.7,
+    "insufficient": 0.0
+  },
+  "nugget_recall_all": 0.5854166666666667,
+  "nugget_recall_attempted": 0.5854166666666667,
+  "contradicts_reference_share": 0.05,
+  "answers_with_invalid_markers": 0,
+  "seconds_median": 13.581245064735413,
+  "seconds_p95": 19.44226098060608,
+  "input_tokens_mean": 18170.6,
+  "output_tokens_mean": 1445.95,
+  "cost_usd_per_question": 0.1016014,
+  "judge_cost_usd_total": 1.457516,
+  "cited_claims": 204,
+  "citation_supported": 0.8284313725490197,
+  "citation_partial": 0.16176470588235295,
+  "citation_unsupported": 0.00980392156862745,
+  "uncited_claim_share": 0.15352697095435686,
+  "cited_chunks_relevant": 0.0,
+  "cited_chunks_non_relevant": 0.41379310344827586,
+  "cited_chunks_unjudged": 0.5862068965517241,
+  "model": "claude-opus-5-5",
+  "mask_relevant": true,
+  "k": 8
+}

@@ -1,0 +1,11 @@
+index/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+.DS_Store
+.playwright-mcp/
+*.log
+current-status.md
+interview-brief.md
