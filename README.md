@@ -32,16 +32,33 @@ code-side check of every citation. Most of the effort went into measuring it.
 
 ## Quick start
 
-Requirements: [uv](https://docs.astral.sh/uv/), Python 3.12 (uv installs it), and an
-Anthropic API key. Embeddings run locally and need no key.
+### Prerequisites
+
+| Need | Detail |
+|---|---|
+| [uv](https://docs.astral.sh/uv/) | The only tool to install. It fetches Python 3.12 and every dependency from the lock file |
+| Anthropic API key | For answering and for the answer evaluation. Not needed to build the index, run the tests or run the retrieval evaluation |
+| Internet on first run | Downloads the corpus (about 135 MB) and the embedding model (about 275 MB) from Hugging Face. No Hugging Face account or token is needed |
+| Disk | About 2 GB: 1.1 GB of Python packages, the downloads above, and a 150 MB index |
+| Hardware | No GPU required. Tested on an Apple Silicon laptop (macOS), where the index builds in about 8 minutes. On a CPU-only machine the embedding step will take longer; I have not measured it |
+
+### From a fresh clone
 
 ```bash
-uv sync
-export ANTHROPIC_API_KEY=...
+git clone https://github.com/moshebeeri/langchain-knowledge-assistant.git
+cd langchain-knowledge-assistant
 
-uv run rag build        # downloads the corpus, builds both indexes (about 8 min on an M-series laptop)
-uv run rag ask          # interactive assistant
+uv sync                  # installs Python 3.12 and dependencies into .venv
+uv run pytest            # 8 unit tests, no network or key needed
+uv run rag build         # downloads the corpus and builds both indexes into ./index
+export ANTHROPIC_API_KEY=...
+uv run rag ask           # interactive assistant
 ```
+
+These steps were verified on a fresh clone in an empty directory: install, tests,
+index build, and identical retrieval metrics to the ones reported below. The index is
+not committed (it is rebuilt deterministically by `rag build`); everything else the
+commands need is in the repository.
 
 Inside `rag ask`, type a question. `/show 3` prints the full text of source chunk 3,
 `/quit` exits. Each answer shows a status line, the answer with `[n]` markers, and the
