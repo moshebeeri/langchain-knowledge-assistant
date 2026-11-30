@@ -27,6 +27,7 @@ code-side check of every citation. Most of the effort went into measuring it.
 - [Limitations and trade-offs](#limitations-and-trade-offs)
 - [Lessons learned](#lessons-learned)
 - [Repository layout](#repository-layout)
+- [Command-line reference](docs/cli.md)
 
 ## Quick start
 
@@ -65,7 +66,20 @@ Sources
 
 (Real output, shortened.)
 
-Options: `--model claude-haiku-5-5`, `--k 8`, `--mode bm25|dense|hybrid`.
+Options: `--model claude-haiku-5-5`, `--k 8`, `--mode bm25|dense|hybrid`. Every command
+and option is listed in the [command-line reference](docs/cli.md).
+
+### Visual explorer
+
+```bash
+uv run rag serve        # then open http://127.0.0.1:8000/rag_explorer.html
+```
+
+The RAG explorer shows, in 3D, what each search found for a question, which eight
+chunks reached the model, and which chunks the dataset labels as relevant. It ships
+with eight saved test questions, from best to worst. With `rag serve` running you can
+also type a new question into the page and it is answered by the same pipeline as the
+CLI. The page listens on localhost only.
 
 ### Reproduce the evaluation
 
@@ -129,7 +143,9 @@ sequenceDiagram
 | `src/kpn_rag/generate.py` | Prompt, answer schema, citation parsing and validation |
 | `src/kpn_rag/llm.py` | One function around the Anthropic Messages API |
 | `src/kpn_rag/evaluation/` | Retrieval metrics, LLM judges, answer evaluation |
-| `src/kpn_rag/cli.py` | `rag build`, `ask`, `eval-retrieval`, `eval-answers`, `eval-abstention` |
+| `src/kpn_rag/explore.py` | Builds the data the RAG explorer page draws |
+| `src/kpn_rag/server.py` | `rag serve`: local web server with a live question endpoint |
+| `src/kpn_rag/cli.py` | `rag build`, `ask`, `serve`, `eval-retrieval`, `eval-answers`, `eval-abstention` |
 
 ## Key decisions
 
@@ -360,14 +376,21 @@ Each would be measured against this baseline on the same held-out questions.
 ```text
 src/kpn_rag/          assistant and evaluation code
 tests/                unit tests for the split, fusion, citation parsing and metrics
+docs/cli.md           command-line reference
 data/out_of_scope.jsonl   the 12 out-of-scope questions
 results/              records and summaries of every evaluation run reported above
-presentation/         two interactive three.js pages (open the .html files in a browser)
+presentation/         two interactive three.js pages
 run_test_evals.sh     reruns the held-out evaluation
 ```
 
-`presentation/architecture.html` walks through the pipeline step by step.
-`presentation/rag_explorer.html` shows the corpus as a 3D point cloud with eight real
-test questions: what each search found, what reached the model, and how the answer was
-judged. `uv run python presentation/export_data.py` regenerates their data from
-`results/`.
+The two pages open directly in a browser, with no server:
+
+- `presentation/architecture.html` walks through the pipeline step by step (arrow keys).
+- `presentation/rag_explorer.html` shows eight real test questions. "Results view" lays
+  out one question's chunks in their own space; "Corpus view" places them in a sample of
+  the whole corpus. Click any dot or card to read the chunk. Live questions need
+  `uv run rag serve`.
+
+`uv run python presentation/export_data.py` regenerates their data from `results/`.
+The corpus view is a 3D projection that keeps about 15% of the variance of the
+384-dimensional vectors, so distances in it are approximate.

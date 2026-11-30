@@ -8,22 +8,40 @@
 </head>
 <body>
 <canvas id="scene"></canvas>
+<div id="labels"></div>
 <div id="tooltip"></div>
 
+<div class="toolbar">
+  <form id="ask-form" class="ask">
+    <input id="ask-input" type="text" placeholder="Ask a LangChain question…" aria-label="Ask a question" disabled>
+    <button id="ask-button" class="btn" disabled>Ask</button>
+  </form>
+  <p id="ask-status" class="hint" style="text-align:left;margin:0"></p>
+  <div class="row">
+    <div class="segmented" role="group" aria-label="View">
+      <button class="btn on" data-view="local">Results view</button>
+      <button class="btn" data-view="corpus" title="Whole-corpus projection; keeps about 15% of the variance, so distances are approximate">Corpus view</button>
+    </div>
+    <button class="btn" id="fit" title="Frame all results">Fit</button>
+    <button class="btn" id="zoom-in" aria-label="Zoom in">+</button>
+    <button class="btn" id="zoom-out" aria-label="Zoom out">&minus;</button>
+    <button class="btn" id="rotate">Rotate</button>
+  </div>
+</div>
+
 <aside class="panel">
-  <p class="eyebrow">RAG explorer <span id="variance"></span></p>
-  <label for="picker" class="hint" style="text-align:left;margin:6px 0 0">Held-out test question</label>
-  <select id="picker"></select>
+  <p class="eyebrow">RAG explorer <span id="counts"></span></p>
+  <select id="picker" aria-label="Question"></select>
   <div class="scroll" id="detail"></div>
-  <p class="hint">Each dot is a corpus chunk, tinted by source repository. Drag to rotate, scroll to zoom, click a source to fly to it.</p>
 </aside>
 
 <div class="legend" id="legend">
-  <label><input type="checkbox" data-layer="bm25" checked><i style="background:var(--bm25)"></i>Keyword top 20</label>
-  <label><input type="checkbox" data-layer="dense" checked><i style="background:var(--dense)"></i>Vector top 20</label>
-  <label><input type="checkbox" data-layer="context" checked><i style="background:var(--context)"></i>Sent to the model (8)</label>
-  <label><input type="checkbox" data-layer="gold" checked><i style="background:var(--gold)"></i>Labelled relevant</label>
-  <span><i style="background:#ff4d8d"></i>Question</span>
+  <label><input type="checkbox" data-layer="bm25" checked><i style="background:var(--bm25)"></i>Keyword search only</label>
+  <label><input type="checkbox" data-layer="dense" checked><i style="background:var(--dense)"></i>Vector search only</label>
+  <span><i style="background:var(--both)"></i>Found by both</span>
+  <label><input type="checkbox" data-layer="gold" checked><i class="ring"></i>Labelled relevant</label>
+  <span><i class="big"></i>Numbered: sent to the model</span>
+  <span><i style="background:var(--question)"></i>Question</span>
 </div>
 
 <script src="vendor/three.min.js"></script>

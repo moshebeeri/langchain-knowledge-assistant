@@ -67,6 +67,12 @@ def cmd_ask(args: argparse.Namespace) -> None:
             print_answer(last)
 
 
+def cmd_serve(args: argparse.Namespace) -> None:
+    from .server import serve
+
+    serve(args.model, args.port)
+
+
 def _print_metrics(title: str, rows: dict[str, dict[str, float]]) -> None:
     columns = list(next(iter(rows.values())))
     table = Table(title=title)  # wide table: run in a wide terminal or read the JSON
@@ -124,28 +130,36 @@ def build_parser() -> argparse.ArgumentParser:
     commands.add_parser("build", help="embed the corpus and build both indexes").set_defaults(func=cmd_build)
 
     ask = commands.add_parser("ask", help="interactive question answering")
-    ask.add_argument("--model", default=config.GENERATOR_MODEL)
-    ask.add_argument("--k", type=int, default=config.CONTEXT_CHUNKS)
-    ask.add_argument("--mode", default=config.RETRIEVAL_MODE, choices=("bm25", "dense", "hybrid"))
+    ask.add_argument("--model", default=config.GENERATOR_MODEL, help="generator model (default: %(default)s)")
+    ask.add_argument("--k", type=int, default=config.CONTEXT_CHUNKS, help="chunks sent to the model (default: %(default)s)")
+    ask.add_argument(
+        "--mode", default=config.RETRIEVAL_MODE, choices=("bm25", "dense", "hybrid"),
+        help="search method (default: %(default)s)",
+    )
     ask.set_defaults(func=cmd_ask)
 
+    web = commands.add_parser("serve", help="local web server: presentation pages with live questions")
+    web.add_argument("--model", default=config.GENERATOR_MODEL, help="generator model (default: %(default)s)")
+    web.add_argument("--port", type=int, default=8000, help="port on 127.0.0.1 (default: %(default)s)")
+    web.set_defaults(func=cmd_serve)
+
     retrieval = commands.add_parser("eval-retrieval", help="retrieval metrics for all three modes")
-    retrieval.add_argument("--split", default="dev", choices=("dev", "test"))
+    retrieval.add_argument("--split", default="dev", choices=("dev", "test"), help="question split (default: %(default)s)")
     retrieval.set_defaults(func=cmd_eval_retrieval)
 
     answers = commands.add_parser("eval-answers", help="generate and judge answers")
-    answers.add_argument("--split", default="dev", choices=("dev", "test"))
+    answers.add_argument("--split", default="dev", choices=("dev", "test"), help="question split (default: %(default)s)")
     answers.add_argument("--limit", type=int, default=None, help="first N questions of the split")
-    answers.add_argument("--model", default=config.GENERATOR_MODEL)
-    answers.add_argument("--k", type=int, default=config.CONTEXT_CHUNKS)
+    answers.add_argument("--model", default=config.GENERATOR_MODEL, help="generator model (default: %(default)s)")
+    answers.add_argument("--k", type=int, default=config.CONTEXT_CHUNKS, help="chunks sent to the model (default: %(default)s)")
     answers.add_argument("--name", required=True, help="results/<name>/ holds the run")
     answers.add_argument("--mask-relevant", action="store_true", help="hide judged-relevant chunks")
     answers.set_defaults(func=cmd_eval_answers)
 
     abstention = commands.add_parser("eval-abstention", help="out-of-scope questions should be refused")
-    abstention.add_argument("--file", default=str(config.ROOT / "data" / "out_of_scope.jsonl"))
-    abstention.add_argument("--model", default=config.GENERATOR_MODEL)
-    abstention.add_argument("--name", default="abstention")
+    abstention.add_argument("--file", default=str(config.ROOT / "data" / "out_of_scope.jsonl"), help="questions, one JSON object per line")
+    abstention.add_argument("--model", default=config.GENERATOR_MODEL, help="generator model (default: %(default)s)")
+    abstention.add_argument("--name", default="abstention", help="results/<name>/ holds the run")
     abstention.set_defaults(func=cmd_eval_abstention)
     return parser
 
